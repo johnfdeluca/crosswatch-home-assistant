@@ -1,0 +1,78 @@
+name: Update CrossWatch
+
+# CrossWatch releases frequently (roughly every few days), and this app
+# pins an exact upstream image. This workflow checks upstream daily and,
+# when a newer release exists and its image is actually published,
+# commits the bump (pin, app version, changelog) straight to main.
+# Home Assistant then offers it as an app update; nothing installs on
+# anyone's system until they choose to update there.
+
+on:
+  schedule:
+    # Daily at 14:17 UTC (06:17/07:17 Pacific, depending on DST).
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-crosswatch
+  cancel-in-progress: false
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find latest upstream CrossWatch release
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest="$(gh api repos/cenodude/CrossWatch/releases/latest --jq .tag_name)"
+          latest="${latest#v}"
+          current="$(sed -n 's/^ARG CROSSWATCH_VERSION=//p' crosswatch/Dockerfile)"
+          echo "Pinned: $current  Latest upstream: $latest"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          # Only move forward: update if latest sorts after current.
+          newest="$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n1)"
+          if [ "$latest" != "$current" ] && [ "$newest" = "$latest" ]; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify the upstream image is published
+        if: steps.upstream.outputs.update == 'true'
+        env:
+          VERSION: ${{ steps.upstream.outputs.latest }}
+        run: docker buildx imagetools inspect "ghcr.io/cenodude/crosswatch:$VERSION" > /dev/null
+
+      - name: Bump the pin
+        if: steps.upstream.outputs.update == 'true'
+        env:
+          VERSION: ${{ steps.upstream.outputs.latest }}
+        run: python3 tools/update_crosswatch.py "$VERSION"
+
+      - name: Validate packaging
+        if: steps.upstream.outputs.update == 'true'
+        run: |
+          pip install pyyaml
+          python3 tools/validate.py
+
+      - name: Commit the update to main
+        if: steps.upstream.outputs.update == 'true'
+        env:
+          VERSION: ${{ steps.upstream.outputs.latest }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add crosswatch/Dockerfile crosswatch/config.yaml crosswatch/CHANGELOG.md crosswatch/README.md README.md
+          git commit \
+            -m "Update CrossWatch to $VERSION" \
+            -m "Automated bump to the latest upstream release. Release notes: https://github.com/cenodude/CrossWatch/releases/tag/v$VERSION"
+          git push origin HEAD:main
