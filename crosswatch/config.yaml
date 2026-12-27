@@ -1,0 +1,42 @@
+name: "CrossWatch"
+version: "0.1.0"
+slug: "crosswatch"
+description: "Sync watchlists, ratings, history, playback progress and collections across media servers and trackers."
+url: "https://github.com/johnfdeluca/crosswatch-home-assistant/tree/main/crosswatch"
+arch:
+  - aarch64
+  - amd64
+stage: "experimental"
+startup: "application"
+boot: "auto"
+# The upstream image is not a Home Assistant base image and has no S6
+# overlay, so keep Docker's init process in front of its entrypoint.
+init: true
+# Give CrossWatch time to finish writing its database on shutdown.
+timeout: 30
+# CrossWatch keeps SQLite databases in /config. Stop it during a Home
+# Assistant backup so the copy is consistent, instead of copying live files.
+backup: "cold"
+ports:
+  8787/tcp: 8787
+webui: "http://[HOST]:[PORT:8787]/"
+watchdog: "tcp://[HOST]:[PORT:8787]"
+map:
+  # CrossWatch stores everything in /config. Home Assistant's per-app
+  # configuration folder is mounted at exactly that path, is included in
+  # app backups, and is reachable through Samba / a file editor app for
+  # migration from an existing Docker volume.
+  - type: "app_config"
+    read_only: false
+options:
+  timezone: ""
+  cli_only: false
+  allocator: "jemalloc"
+  puid: 1000
+  pgid: 1000
+schema:
+  timezone: "str"
+  cli_only: "bool"
+  allocator: "list(jemalloc|default)"
+  puid: "int(1,65535)"
+  pgid: "int(1,65535)"
