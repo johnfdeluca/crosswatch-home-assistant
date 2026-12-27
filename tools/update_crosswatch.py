@@ -10,6 +10,8 @@ This updates:
   * version in crosswatch/config.yaml (patch-bumped unless --app-version
     is given), which is what makes Home Assistant offer the update
   * a new entry at the top of crosswatch/CHANGELOG.md
+  * the pinned-version mentions in crosswatch/README.md and README.md
+    (tools/validate.py requires the README to name the pinned version)
 
 It deliberately does not check that the upstream image tag exists:
 verify `ghcr.io/cenodude/crosswatch:<version>` is published, and read
@@ -25,6 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCKERFILE = ROOT / "crosswatch" / "Dockerfile"
 CONFIG = ROOT / "crosswatch" / "config.yaml"
 CHANGELOG = ROOT / "crosswatch" / "CHANGELOG.md"
+APP_README = ROOT / "crosswatch" / "README.md"
+ROOT_README = ROOT / "README.md"
 
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
@@ -73,6 +77,15 @@ def main():
         major, minor, patch = current_app_version()
         app_version = f"{major}.{minor}.{patch + 1}"
 
+    old = re.search(
+        r"^ARG CROSSWATCH_VERSION=(\S+)\s*$",
+        DOCKERFILE.read_text(encoding="utf-8"),
+        flags=re.M,
+    )
+    if not old:
+        sys.exit(f"error: could not read pinned version from {DOCKERFILE}")
+    old_upstream = old.group(1)
+
     replace_once(
         DOCKERFILE,
         r"^ARG CROSSWATCH_VERSION=.*$",
@@ -84,6 +97,19 @@ def main():
         r'^version:.*$',
         f'version: "{app_version}"',
         "version",
+    )
+
+    replace_once(
+        APP_README,
+        rf"ghcr\.io/cenodude/crosswatch:{re.escape(old_upstream)}",
+        f"ghcr.io/cenodude/crosswatch:{upstream}",
+        "pinned image mention",
+    )
+    replace_once(
+        ROOT_README,
+        rf"ghcr\.io/cenodude/crosswatch:{re.escape(old_upstream)}` in app version \d+\.\d+\.\d+",
+        f"ghcr.io/cenodude/crosswatch:{upstream}` in app version {app_version}",
+        "pinned image mention",
     )
 
     changelog = CHANGELOG.read_text(encoding="utf-8")
