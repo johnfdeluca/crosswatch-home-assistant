@@ -1,0 +1,18 @@
+configuration:
+  timezone:
+    name: "Time zone override"
+    description: "Leave empty to use the Home Assistant system time zone. Otherwise an IANA name such as America/Los_Angeles or Europe/Amsterdam."
+  cli_only:
+    name: "API / CLI only mode"
+    description: "Disable the CrossWatch web UI while keeping the API, CLI, webhooks and auth callbacks working (CW_CLI_ONLY)."
+  allocator:
+    name: "Memory allocator"
+    description: "jemalloc returns memory after a sync and is the upstream default. Choose default only if jemalloc causes problems on your system."
+  puid:
+    name: "User ID (PUID)"
+    description: "Numeric user ID CrossWatch runs as and owns its files in the app configuration folder with."
+  pgid:
+    name: "Group ID (PGID)"
+    description: "Numeric group ID CrossWatch runs as and owns its files in the app configuration folder with."
+network:
+  8787/tcp: "CrossWatch web UI, API, webhooks and auth callbacks"
