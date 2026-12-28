@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Update CrossWatch to 0.17.4 (`ghcr.io/cenodude/crosswatch:0.17.4`).
+
 ## 0.1.0
 
 - Initial Home Assistant app packaging of CrossWatch 0.17.3
