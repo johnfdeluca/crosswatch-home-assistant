@@ -9,7 +9,7 @@ needs no Plex Pass or Emby Premiere.
 
 This is a thin wrapper, not a fork. The app's `Dockerfile` starts from
 the official upstream image, pinned to a specific version
-(`ghcr.io/cenodude/crosswatch:0.17.4` in app version 0.1.1), and adds
+(`ghcr.io/cenodude/crosswatch:0.17.5` in app version 0.1.2), and adds
 one small startup script that translates Home Assistant app options into
 the environment variables the upstream entrypoint already understands.
 Everything else — the web UI, API, webhooks, scheduler and databases —

@@ -8,7 +8,7 @@ Emby Premiere.
 
 This Home Assistant app is a thin wrapper around the official
 [CrossWatch](https://github.com/cenodude/CrossWatch) Docker image
-(pinned to `ghcr.io/cenodude/crosswatch:0.17.4`). It is an unofficial
+(pinned to `ghcr.io/cenodude/crosswatch:0.17.5`). It is an unofficial
 packaging; CrossWatch itself is developed by cenodude.
 
 See the **Documentation** tab after installing for setup, migration from

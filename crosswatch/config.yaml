@@ -1,5 +1,5 @@
 name: "CrossWatch"
-version: "0.1.1"
+version: "0.1.2"
 slug: "crosswatch"
 description: "Sync watchlists, ratings, history, playback progress and collections across media servers and trackers."
 url: "https://github.com/johnfdeluca/crosswatch-home-assistant/tree/main/crosswatch"

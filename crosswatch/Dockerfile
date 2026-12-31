@@ -8,7 +8,7 @@
 # To update CrossWatch, bump CROSSWATCH_VERSION below and "version" in
 # config.yaml together (see ../tools/update_crosswatch.py).
 
-ARG CROSSWATCH_VERSION=0.17.4
+ARG CROSSWATCH_VERSION=0.17.5
 FROM ghcr.io/cenodude/crosswatch:${CROSSWATCH_VERSION}
 
 COPY --chmod=0755 rootfs/usr/local/bin/ha-entrypoint.py /usr/local/bin/ha-entrypoint.py

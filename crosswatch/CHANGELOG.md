@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Update CrossWatch to 0.17.5 (`ghcr.io/cenodude/crosswatch:0.17.5`).
+
 ## 0.1.1
 
 - Update CrossWatch to 0.17.4 (`ghcr.io/cenodude/crosswatch:0.17.4`).
